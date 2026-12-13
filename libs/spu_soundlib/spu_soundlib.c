@@ -87,7 +87,11 @@ static sys_ppu_thread_t thread_sound_id;
 
 static t_spu_voice_status spu_voice_status __attribute__ ((aligned(128)));
 static t_voice Voice[16];
-static t_voice_update spu_voice_update[MAX_SND_VOICES];
+/* DMA source for the SPU (SPU_CMD_UPDATEVOICES): must be 128-byte aligned, like
+   spu_voice_status. Without the attribute its alignment depends on where the
+   linker happens to place it (GCC 13 builds put it at a 4-byte boundary, the
+   SPU DMA fails and the sound thread spins). */
+static t_voice_update spu_voice_update[MAX_SND_VOICES] __attribute__ ((aligned(128)));
 
 static volatile int thread_sound_running = 1;
 
